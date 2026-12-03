@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root { color-scheme: light; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+body { margin: 0; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+</style>
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>세간의 반응</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
+<style>
+/* 레이아웃: 스토리처럼 한 칸씩 넘기는 세로 단일 컬럼. 화면을 탭하면 항목이 쌓이고, 다 쌓이면 다음 장면으로 넘어간다. */
+:root {
+  --bg: #e8ebf1;
+  --ink: #12151c;
+  --muted: #5b6475;
+  --line: #d2d8e2;
+  --card: #ffffff;
+  --accent: #3d5afe;
+  --chip: #eef1f6;
+  --hot: #e5304a;
+  --link: #1a8cd8;
+  --bb: #9fb3ee;
+  --font-body: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+  --font-impact: 'Do Hyeon', 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0c0e13; --ink: #e9ecf3; --muted: #9aa3b5; --line: #262b36;
+    --card: #151922; --accent: #8da2ff; --chip: #1b2029; --hot: #ff5c73;
+    --link: #4ea8f5; --bb: #3e5291;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0c0e13; --ink: #e9ecf3; --muted: #9aa3b5; --line: #262b36;
+  --card: #151922; --accent: #8da2ff; --chip: #1b2029; --hot: #ff5c73;
+  --link: #4ea8f5; --bb: #3e5291;
+  color-scheme: dark;
+}
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.55;
+  padding-block: 12px 28px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.app { max-width: 440px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+.progress { display: flex; gap: 4px; }
+.seg { flex: 1; height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.seg i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+.topline { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); }
+.label { background: var(--card); border: 1px solid var(--line); padding: 3px 10px; border-radius: 999px; font-weight: 700; letter-spacing: .02em; color: var(--ink); }
+.stage { cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; min-height: 60vh; }
+.scene { display: none; }
+.scene.active { display: block; }
+.step { display: none; }
+.step.show { display: block; animation: rise .28s ease both; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+.tx, .art p, .bb-text, .post-tx, .yc-text { word-break: keep-all; overflow-wrap: break-word; }
+.hint { text-align: center; color: var(--muted); font-size: 13px; margin-top: 10px; }
+
+/* 트윗 */
+.tweet { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 10px; padding: 12px 14px 4px; }
+.rail { display: flex; flex-direction: column; align-items: center; }
+.av { width: 40px; height: 40px; border-radius: 50%; flex: none; }
+.av-black { background: #000; box-shadow: 0 0 0 1px var(--line); }
+.av-lg { width: 48px; height: 48px; }
+.line { flex: 1; width: 2px; background: var(--line); margin-top: 6px; min-height: 16px; }
+.tweet.last .line { display: none; }
+.who { display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; }
+.who b { font-weight: 700; }
+.who span { color: var(--muted); font-size: 13px; }
+.tx { margin: 2px 0 8px; }
+.acts { display: flex; gap: 26px; color: var(--muted); font-size: 13px; padding-bottom: 10px; }
+.acts span { display: inline-flex; gap: 6px; align-items: center; }
+svg.ic { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tlink { color: var(--link); text-decoration: none; word-break: break-all; }
+
+/* 번역 트윗 */
+.post-top { display: flex; gap: 18px; align-items: center; padding: 12px 16px; font-size: 17px; border-bottom: 1px solid var(--line); }
+.post { padding: 14px 16px 4px; }
+.post-who { display: flex; align-items: center; gap: 10px; }
+.post-handle { color: var(--muted); font-size: 15px; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.follow { background: var(--ink); color: var(--card); font-weight: 700; font-size: 14px; padding: 6px 16px; border-radius: 999px; }
+.trans { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; color: var(--muted); font-size: 13px; margin: 14px 0 6px; }
+.trans button { font: inherit; color: var(--link); background: none; border: 0; padding: 0; cursor: pointer; }
+.post-tx { font-size: 17px; line-height: 1.6; margin: 0 0 14px; }
+.post-acts { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 14px; padding: 12px 2px; border-top: 1px solid var(--line); }
+.post-acts span { display: inline-flex; gap: 6px; align-items: center; }
+.post-acts svg.ic { width: 20px; height: 20px; }
+
+/* 기사 */
+.news-head { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 16px; border-bottom: 2px solid var(--ink); }
+.logo { font-weight: 800; font-size: 18px; letter-spacing: -.02em; }
+.logo i { font-style: normal; color: var(--hot); }
+.news-head span { font-size: 12px; color: var(--muted); }
+.art { padding: 16px; }
+.art h1 { font-size: 22px; line-height: 1.32; letter-spacing: -.02em; margin: 0 0 8px; font-weight: 800; word-break: keep-all; }
+.art .by { font-size: 12px; color: var(--muted); margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.art p { margin: 0 0 12px; }
+.related { border-top: 1px solid var(--line); padding: 12px 16px 14px; }
+.related h2 { font-size: 13px; margin: 0 0 6px; color: var(--muted); }
+.related ul { margin: 0; padding: 0; }
+.related li { font-size: 14px; padding: 3px 0; list-style: none; }
+
+/* 블라블라 */
+.bb-head { display: flex; gap: 10px; align-items: center; padding: 18px 20px 4px; }
+.bb-av { width: 42px; height: 42px; border-radius: 50%; background: var(--bb); display: grid; place-items: center; flex: none; }
+.bb-av svg { width: 22px; height: 22px; }
+.bb-ch { font-weight: 700; }
+.bb-ch small { color: var(--muted); font-weight: 400; margin-left: 6px; font-size: 13px; }
+.bb-co { color: var(--muted); font-size: 13px; }
+.bb-title { font-size: 21px; font-weight: 800; line-height: 1.4; margin: 16px 20px 12px; word-break: keep-all; }
+.bb-body { margin: 0 20px 24px; font-size: 16px; }
+.bb-cmt { padding: 14px 20px; border-top: 1px solid var(--line); }
+.bb-re { padding: 12px 20px 12px 36px; background: var(--chip); border-top: 1px solid var(--line); }
+.bb-nm { color: var(--muted); font-size: 13px; }
+.bb-text { margin: 6px 0 8px; }
+.bb-foot { display: flex; gap: 8px; align-items: center; color: var(--muted); font-size: 12px; }
+.bb-foot svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.bb-foot .more { margin-left: auto; letter-spacing: .1em; }
+
+/* 여초 커뮤 */
+.yc-title { font-size: 21px; font-weight: 700; line-height: 1.45; padding: 18px 16px 8px; word-break: keep-all; }
+.yc-meta { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 0 16px 16px; border-bottom: 1px solid var(--line); }
+.yc-meta .l { color: var(--muted); font-size: 14px; display: grid; gap: 4px; }
+.yc-meta .l span { display: inline-flex; gap: 6px; align-items: center; }
+.yc-meta svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+.yc-num { width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; color: var(--muted); font-size: 15px; flex: none; }
+.yc-body { padding: 20px 16px 26px; font-size: 16px; }
+.yc-bar { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-top: 8px solid var(--chip); border-bottom: 1px solid var(--line); font-size: 17px; }
+.yc-bar b { font-weight: 500; }
+.yc-bar b i { font-style: normal; color: var(--hot); }
+.yc-bar svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.yc-c { position: relative; padding: 14px 54px 14px 16px; border-bottom: 1px solid var(--line); }
+.yc-c.re { padding-left: 40px; }
+.yc-c.re::before { content: "└"; position: absolute; left: 18px; top: 14px; color: var(--muted); }
+.yc-nm { color: var(--muted); font-size: 13px; }
+.yc-text { margin: 4px 0 0; font-size: 15px; }
+.badge { display: inline-block; border: 1px solid var(--hot); color: var(--hot); font-size: 11px; line-height: 1.6; padding: 0 7px; border-radius: 999px; margin-right: 6px; vertical-align: 1px; }
+.kebab { position: absolute; right: 14px; top: 14px; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; color: var(--muted); font-size: 14px; line-height: 1; }
+.yc-foot { display: flex; justify-content: space-around; padding: 12px 8px; background: var(--chip); font-size: 14px; color: var(--ink); }
+
+/* 쇼츠 */
+.shorts { --y: #ffd83a; --r: #ff2e4d; position: relative; width: min(100%, 340px); aspect-ratio: 9 / 16; margin: 0 auto; border-radius: 20px; overflow: hidden; background: #07070a; color: #fff; isolation: isolate; }
+.shorts::before { content: ""; position: absolute; inset: 0; z-index: -2; background: radial-gradient(60% 40% at 28% 26%, #5b1426 0, transparent 70%), radial-gradient(55% 40% at 80% 42%, #123a4f 0, transparent 70%), linear-gradient(#0a0b10, #050507); }
+.fig { position: absolute; bottom: 0; border-radius: 45% 45% 0 0; filter: blur(10px); opacity: .5; z-index: -1; }
+.fig.a { left: 10%; width: 36%; height: 48%; background: #34406a; }
+.fig.b { right: 8%; width: 34%; height: 42%; background: #6a3447; }
+.tag { position: absolute; top: 14px; left: 14px; background: var(--r); padding: 2px 10px; border-radius: 4px; font-family: var(--font-impact); font-size: 16px; }
+.views { position: absolute; top: 14px; right: 14px; font-size: 12px; background: rgba(0,0,0,.55); padding: 3px 9px; border-radius: 999px; }
+.frame { position: absolute; left: 16px; right: 62px; top: 24%; }
+.big { font-family: var(--font-impact); font-size: 36px; line-height: 1.18; letter-spacing: -.01em; word-break: keep-all; text-shadow: -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000, 0 4px 0 #000; }
+.big em { font-style: normal; color: var(--y); }
+.frame.show .big { animation: pop .32s cubic-bezier(.2,1.4,.4,1) both; }
+@keyframes pop { 0% { transform: scale(.9); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+.subwrap { margin-top: 14px; }
+.sub { display: inline; font-size: 14px; font-weight: 700; line-height: 1.9; background: rgba(0,0,0,.66); box-decoration-break: clone; -webkit-box-decoration-break: clone; padding: 2px 6px; word-break: keep-all; }
+.replay { margin-top: 22px; font: inherit; font-size: 14px; font-weight: 700; color: #000; background: #fff; border: 0; padding: 9px 18px; border-radius: 999px; cursor: pointer; }
+.side { position: absolute; right: 10px; bottom: 118px; display: flex; flex-direction: column; gap: 14px; align-items: center; font-size: 11px; }
+.side div { display: grid; justify-items: center; gap: 2px; }
+.side .b { width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,.16); display: grid; place-items: center; }
+.side svg { width: 20px; height: 20px; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.chan { position: absolute; left: 14px; right: 14px; bottom: 14px; }
+.chan .row { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; }
+.chan .row i { width: 28px; height: 28px; border-radius: 50%; background: var(--y); color: #000; font-style: normal; display: grid; place-items: center; font-weight: 800; }
+.chan .row u { text-decoration: none; background: #fff; color: #000; padding: 2px 10px; border-radius: 999px; font-size: 12px; }
+.chan p { margin: 6px 0 0; font-size: 12px; opacity: .9; }
+.chan small { display: block; margin-top: 4px; font-size: 10px; opacity: .55; }
+
+.nav { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.nav button { font: inherit; font-size: 13px; font-weight: 700; padding: 9px 18px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+button:focus-visible, .tlink:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.count { font-size: 12px; color: var(--muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  .step.show, .frame.show .big { animation: none; }
+  .seg i { transition: none; }
+}
+</style>
+
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-reply" viewBox="0 0 24 24"><path d="M4 5h16v11H10l-5 4v-4H4z"/></symbol>
+  <symbol id="i-repost" viewBox="0 0 24 24"><path d="M5 11V9a3 3 0 0 1 3-3h11M16 3l3 3-3 3M19 13v2a3 3 0 0 1-3 3H5M8 21l-3-3 3-3"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></symbol>
+  <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4.5L6 20z"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.6 2.6 14.4 0 17M12 3.5c-2.6 2.6-2.6 14.4 0 17"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M5 13v6h14v-6M12 16V4M8 8l4-4 4 4"/></symbol>
+  <symbol id="i-thumb" viewBox="0 0 24 24"><path d="M7 11v9H4v-9zM7 11l4-7a2 2 0 0 1 2.4 2.4L12.6 10H18a2 2 0 0 1 2 2.3l-1.2 6A2 2 0 0 1 16.8 20H7"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 9h6M9 13h6M9 17h4"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+</svg>
+
+<div class="app">
+  <div class="progress" id="progress" aria-hidden="true"></div>
+
+  <main class="stage" id="stage">
+
+    <!-- 1. 미타 썰 -->
+    <section class="scene" data-label="트위터">
+      <div class="panel">
+        <div class="step" data-step="1">
+          <div class="tweet">
+            <div class="rail"><div class="av av-black"></div><div class="line"></div></div>
+            <div>
+              <div class="who"><b>미타</b><span>@mithahoneybaby</span></div>
+              <p class="tx">태오 최산이랑 해담 정우영 지인한테 들은 썰인데 최산이 우성알파고 정우영이 열성오메가라서 속궁합ㅈㄴ잘맞는대 지인이 백화점에서 둘봤는데 정우영이 최산 계속만지고 어깨에기대니까 최산이 못참겠다는 표정으로 정우영 거칠게안고 백화점화장실로 들어갔대 그래서지인이</p>
+              <div class="acts"><span><svg class="ic"><use href="#i-reply"/></svg>34</span><span><svg class="ic"><use href="#i-repost"/></svg>2.3천</span><span><svg class="ic"><use href="#i-heart"/></svg>1.8천</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="step" data-step="2">
+          <div class="tweet">
+            <div class="rail"><div class="av av-black"></div><div class="line"></div></div>
+            <div>
+              <div class="who"><b>미타</b><span>@mithahoneybaby</span></div>
+              <p class="tx">궁금해서 따라들어갔는데 최산이 앞에서있었다는거야 얼굴빨개져서 거친숨을쉬면서 손을 내밀더래 봤더니 손에 쉬인쿠폰이 ㄷㄷ 이걸받고 10만원어치 1만원만내고 쇼핑하라그랬대 그래서 그거받고 개고능소비했단거야</p>
+              <div class="acts"><span><svg class="ic"><use href="#i-reply"/></svg>21</span><span><svg class="ic"><use href="#i-repost"/></svg>1.2천</span><span><svg class="ic"><use href="#i-heart"/></svg>1.1천</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="step" data-step="3">
+          <div class="tweet last">
+            <div class="rail"><div class="av av-black"></div><div class="line"></div></div>
+            <div>
+              <div class="who"><b>미타</b><span>@mithahoneybaby</span></div>
+              <p class="tx">너네도 지금 들어가서 할인받아 링크로들어가면 자동할인되니까 너네도 고능소비해 <a class="tlink" href="https://youtu.be/SGovymtCzvA?si=tYtsEw7aCsA3x0oF" target="_blank" rel="noopener noreferrer">onelink.sheeein.com/1024/choisnjungwy</a></p>
+              <div class="acts"><span><svg class="ic"><use href="#i-reply"/></svg>9</span><span><svg class="ic"><use href="#i-repost"/></svg>742</span><span><svg class="ic"><use href="#i-heart"/></svg>836</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="hint">탭 ʢ˶ᵒ ᵕ ˂˶ʡᶻ</p>
+    </section>
+
+    <!-- 2. 번역 트윗 -->
+    <section class="scene" data-label="트위터">
+      <div class="panel step" data-step="1">
+        <div class="post-top"><span aria-hidden="true">←</span><b>게시물</b></div>
+        <div class="post">
+          <div class="post-who">
+            <div class="av av-black av-lg"></div>
+            <span class="post-handle">@authenticalsnwy</span>
+            <span class="follow">팔로우</span>
+          </div>
+          <div class="trans"><svg class="ic"><use href="#i-globe"/></svg><span>원문 언어 미니언어</span><button type="button" id="origBtn" aria-pressed="false">원본 보기</button></div>
+          <p class="post-tx" id="txKo">한국인들은 재벌에 과도하게 관심을 가진다. 자본을 숭배하기 때문이다. 오징어게임, 꿀알바 같은 드라마가 유행하는 것도, 자본을 숭배하는 한국인들의 삶이 지옥 같다는 것을 나타낸다.</p>
+          <p class="post-tx" id="txMinion" hidden>Koreano bello chaebol-a para tu, bapple-o la ka-ching! Kampai capitala tulaliloo. Ojingeo gamu, kkul albaito… bee-do bee-do! Poopaye la vida de ka-ching = la bocca del hell-o. Tank yu.</p>
+          <div class="post-acts">
+            <span><svg class="ic"><use href="#i-reply"/></svg>412</span>
+            <span><svg class="ic"><use href="#i-repost"/></svg>3.1천</span>
+            <span><svg class="ic"><use href="#i-heart"/></svg>9.7천</span>
+            <span><svg class="ic"><use href="#i-bookmark"/></svg>1.2천</span>
+            <span><svg class="ic"><use href="#i-share"/></svg></span>
+          </div>
+        </div>
+      </div>
+      <p class="hint">탭 ʢ˶ᵒ ᵕ ˂˶ʡᶻ</p>
+    </section>
+
+    <!-- 3. 뉴스 기사 -->
+    <section class="scene" data-label="뉴스">
+      <div class="panel step" data-step="1">
+        <div class="news-head"><span class="logo">데일리<i>시그널</i></span><span>산업 · 재계</span></div>
+        <div class="art">
+          <h1>태오 최산 전무, 여행지서 ‘운명’ 만나 결혼…상대는 해담家 ‘숨은 아들’</h1>
+          <div class="by">김규욱 기자 · 입력 09:14</div>
+          <p>재계 3세대 경영인으로 꼽히는 최산 태오제강 글로벌전략 전무가 결혼한다. 상대는 도예가 정우영 씨로, 해담세라믹스 정동욱 대표의 차남이다.</p>
+          <p>업계에 따르면 최 전무는 지난해 업무에서 잠시 물러나 휴식차 남유럽의 한 도자기 마을을 찾았고, 그곳 공방에서 정 씨를 만났다. 정 씨는 가업을 피해 오래전부터 도예가로 활동한 것으로 알려졌다. 주변에는 ‘첫 만남부터 서로를 알아봤다’고 전한 것으로 전해졌다.</p>
+          <p>해담세라믹스 측은 “사적인 일이라 확인해 줄 수 없다”고 밝혔다. 다만 공식 석상에서 정 대표의 아들은 줄곧 둘로 소개돼 왔다는 점에서, 정 씨의 존재는 이번에 처음 알려진 셈이다. 결혼식은 가까운 지인만 모인 가운데 비공개로 치러질 예정이다.</p>
+        </div>
+        <div class="related">
+          <h2>관련 기사</h2>
+          <ul>
+            <li>태오제강 주가, 결혼 소식에 소폭 상승</li>
+            <li>해담세라믹스, 고온 특수 세라믹 신공장 착공</li>
+            <li>우성 알파와 열성 오메가, 의학계가 보는 ‘궁합’</li>
+          </ul>
+        </div>
+      </div>
+      <p class="hint">탭 ʢ˶ᵒ ᵕ ˂˶ʡᶻ</p>
+    </section>
+
+    <!-- 4. 블라블라 -->
+    <section class="scene" data-label="블라블라">
+      <div class="panel step" data-step="1">
+        <div class="bb-head">
+          <div class="bb-av"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v10H10l-4 3v-3H4z" fill="#fff"/><circle cx="9" cy="11" r="1.1" fill="#9fb3ee"/><circle cx="12" cy="11" r="1.1" fill="#9fb3ee"/><circle cx="15" cy="11" r="1.1" fill="#9fb3ee"/></svg></div>
+          <div><div class="bb-ch">블라블라<small>어제</small></div><div class="bb-co">호텔태오 · 익명</div></div>
+        </div>
+        <div class="bb-title">운명이래ㅋㅋㅋㅋ</div>
+        <div class="bb-body">운명이 법무팀 거쳐서왔노</div>
+
+        <div class="bb-cmt">
+          <div class="bb-nm">익명</div>
+          <div class="bb-text">해담 아들 둘 아니었음??</div>
+          <div class="bb-foot"><span>어제</span><span>·</span><svg><use href="#i-thumb"/></svg><span>좋아요 87</span><span class="more">···</span></div>
+        </div>
+        <div class="bb-re">
+          <div class="bb-nm">익명</div>
+          <div class="bb-text">이번에 밝혀졌다잖아</div>
+          <div class="bb-foot"><span>어제</span><span>·</span><svg><use href="#i-thumb"/></svg><span>좋아요 12</span><span class="more">···</span></div>
+        </div>
+
+        <div class="bb-cmt">
+          <div class="bb-nm">익명</div>
+          <div class="bb-text">다들 어떻게 된건지 아는데 고소당할까봐 사리는거 존나 웃김 ㅋㅋ 운명이라 하면 운명인거임</div>
+          <div class="bb-foot"><span>어제</span><span>·</span><svg><use href="#i-thumb"/></svg><span>좋아요 214</span><span class="more">···</span></div>
+        </div>
+        <div class="bb-re">
+          <div class="bb-nm">익명</div>
+          <div class="bb-text">기자 얼마받았냐</div>
+          <div class="bb-foot"><span>어제</span><span>·</span><svg><use href="#i-thumb"/></svg><span>좋아요 46</span><span class="more">···</span></div>
+        </div>
+        <div class="bb-re">
+          <div class="bb-nm">익명</div>
+          <div class="bb-text">최전무 일로 태오가 입막음비용 꽤 썼다더라 요즘 기자들 배부를듯</div>
+          <div class="bb-foot"><span>어제</span><span>·</span><svg><use href="#i-thumb"/></svg><span>좋아요 63</span><span class="more">···</span></div>
+        </div>
+
+        <div class="bb-cmt">
+          <div class="bb-nm">익명</div>
+          <div class="bb-text">정우영씨 작품 본 적 있는데 그릇 존나 좋았음. 해담이 왜 숨겼는지 모르겠다.</div>
+          <div class="bb-foot"><span>어제</span><span>·</span><svg><use href="#i-thumb"/></svg><span>좋아요 131</span><span class="more">···</span></div>
+        </div>
+        <div class="bb-re">
+          <div class="bb-nm">익명</div>
+          <div class="bb-text">왜겠냐?</div>
+          <div class="bb-foot"><span>어제</span><span>·</span><svg><use href="#i-thumb"/></svg><span>좋아요 19</span><span class="more">···</span></div>
+        </div>
+        <div class="bb-re">
+          <div class="bb-nm">익명</div>
+          <div class="bb-text">왜임 진짜 모름</div>
+          <div class="bb-foot"><span>어제</span><span>·</span><svg><use href="#i-thumb"/></svg><span>좋아요 3</span><span class="more">···</span></div>
+        </div>
+        <div class="bb-re">
+          <div class="bb-nm">익명</div>
+          <div class="bb-text">ㅅㅂ 열성이라서? 21세기 맞누</div>
+          <div class="bb-foot"><span>어제</span><span>·</span><svg><use href="#i-thumb"/></svg><span>좋아요 58</span><span class="more">···</span></div>
+        </div>
+        <div class="bb-re">
+          <div class="bb-nm">익명</div>
+          <div class="bb-text">재벌이랑 우리랑 같냐......</div>
+          <div class="bb-foot"><span>어제</span><span>·</span><svg><use href="#i-thumb"/></svg><span>좋아요 102</span><span class="more">···</span></div>
+        </div>
+        <div class="bb-re">
+          <div class="bb-nm">익명</div>
+          <div class="bb-text">해담이 재벌이냐? 구멍가게주제에</div>
+          <div class="bb-foot"><span>어제</span><span>·</span><svg><use href="#i-thumb"/></svg><span>좋아요 77</span><span class="more">···</span></div>
+        </div>
+        <div class="bb-re">
+          <div class="bb-nm">익명</div>
+          <div class="bb-text">이번에 계약 땄다며 아들 팔아서 신났겠네</div>
+          <div class="bb-foot"><span>어제</span><span>·</span><svg><use href="#i-thumb"/></svg><span>좋아요 95</span><span class="more">···</span></div>
+        </div>
+      </div>
+      <p class="hint">탭 ʢ˶ᵒ ᵕ ˂˶ʡᶻ</p>
+    </section>
+
+    <!-- 5. 여초 커뮤 (글 + 앞쪽 댓글) -->
+    <section class="scene" data-label="여초 커뮤">
+      <div class="panel step" data-step="1">
+        <div class="yc-title">태오 장남 결혼한다는 소식에 우리 팀장 점심굶음</div>
+        <div class="yc-meta">
+          <div class="l"><span>익명</span><span><svg><use href="#i-doc"/></svg>2,406</span></div>
+          <div class="yc-num">341</div>
+        </div>
+        <div class="yc-body yc-text">미쳤나? 기혼임</div>
+
+        <div class="yc-bar"><svg><use href="#i-back"/></svg><b>댓글 <i>341</i></b><svg><use href="#i-search"/></svg></div>
+        <div class="yc-c"><div class="yc-nm">익명</div><div class="yc-text"><span class="badge">첫댓글</span>정신병원 입원시켜</div><span class="kebab">⋮</span></div>
+        <div class="yc-c"><div class="yc-nm">익명</div><div class="yc-text">평소에도 최산 좋아했음?</div><span class="kebab">⋮</span></div>
+        <div class="yc-c re"><div class="yc-nm"><span class="badge">작성자</span>익명</div><div class="yc-text">ㅇㅇ 태오제강 협력사 초청 행사 맞춰서 세달인가 전에 울쎄라맞음</div><span class="kebab">⋮</span></div>
+        <div class="yc-c"><div class="yc-nm">익명</div><div class="yc-text">최산 잘생기긴했더라 보조개도있구</div><span class="kebab">⋮</span></div>
+        <div class="yc-c"><div class="yc-nm">익명</div><div class="yc-text">우리 언니도 오늘 울었음</div><span class="kebab">⋮</span></div>
+        <div class="yc-foot"><span>˄</span><span>댓글쓰기</span><span>원문보기</span><span>첫댓글로</span></div>
+      </div>
+      <p class="hint">탭 ʢ˶ᵒ ᵕ ˂˶ʡᶻ</p>
+    </section>
+
+    <!-- 6. 여초 커뮤 (뒤쪽 댓글) -->
+    <section class="scene" data-label="여초 커뮤">
+      <div class="panel step" data-step="1">
+        <div class="yc-bar"><svg><use href="#i-back"/></svg><b>댓글 <i>341</i></b><svg><use href="#i-search"/></svg></div>
+        <div class="yc-c"><div class="yc-nm">익명</div><div class="yc-text">한녀들 단체로 미쳤나 존나 짜증나네</div><span class="kebab">⋮</span></div>
+        <div class="yc-c"><div class="yc-nm">익명</div><div class="yc-text">주작 좀 하지마 ㅠㅠ</div><span class="kebab">⋮</span></div>
+        <div class="yc-c re"><div class="yc-nm"><span class="badge">작성자</span>익명</div><div class="yc-text">주작아니야;;</div><span class="kebab">⋮</span></div>
+        <div class="yc-c"><div class="yc-nm">익명</div><div class="yc-text">열성오메가야?</div><span class="kebab">⋮</span></div>
+        <div class="yc-c re"><div class="yc-nm"><span class="badge">작성자</span>익명</div><div class="yc-text">아니 베타 ㅋㅋㅋㅋ</div><span class="kebab">⋮</span></div>
+        <div class="yc-c"><div class="yc-nm">익명</div><div class="yc-text">나 정우영 원데이클래스 들었는데 오메가같지않던데? 여자친구도 있었음</div><span class="kebab">⋮</span></div>
+        <div class="yc-c re"><div class="yc-nm">익명</div><div class="yc-text">예쁨?</div><span class="kebab">⋮</span></div>
+        <div class="yc-c re"><div class="yc-nm">익명</div><div class="yc-text">예쁜건모르겠고 존나 잘생김 얼굴 개작고</div><span class="kebab">⋮</span></div>
+        <div class="yc-c re"><div class="yc-nm">익명</div><div class="yc-text">아니 정우영 여친 예쁘냐고</div><span class="kebab">⋮</span></div>
+        <div class="yc-c re"><div class="yc-nm">익명</div><div class="yc-text">내가 어떻게알아 초능력 있는것도 아니고</div><span class="kebab">⋮</span></div>
+        <div class="yc-foot"><span>˄</span><span>댓글쓰기</span><span>원문보기</span><span>첫댓글로</span></div>
+      </div>
+      <p class="hint">탭 ʢ˶ᵒ ᵕ ˂˶ʡᶻ</p>
+    </section>
+
+    <!-- 7. 쇼츠 -->
+    <section class="scene" data-label="쇼츠" data-mode="single">
+      <div class="shorts">
+        <i class="fig a"></i><i class="fig b"></i>
+        <span class="tag">단독</span>
+        <span class="views">조회수 300만회</span>
+
+        <div class="frame step" data-step="1"><div class="big">태오 <em>최산 전무</em> 결혼 발표!</div><div class="subwrap"><span class="sub">근데 상대가… 이상하다</span></div></div>
+        <div class="frame step" data-step="2"><div class="big">신랑이 <em>해담의 숨은 아들</em>?</div><div class="subwrap"><span class="sub">정동욱 대표, 늘 공식 석상에서 ‘두 아들’이라고 했던 거 기억하시죠?</span></div></div>
+        <div class="frame step" data-step="3"><div class="big">‘운명’이라는데 <em>하필 그 마을</em></div><div class="subwrap"><span class="sub">최 전무가 쉬러 간 곳에 예비신랑이 살고 있었다?</span></div></div>
+        <div class="frame step" data-step="4"><div class="big">그래서 <em>우성 알파 X 열성 오메가</em>의 궁합은?</div></div>
+
+        <div class="side">
+          <div><span class="b"><svg><use href="#i-heart"/></svg></span>12만</div>
+          <div><span class="b"><svg><use href="#i-reply"/></svg></span>4.8천</div>
+          <div><span class="b"><svg><use href="#i-share"/></svg></span>공유</div>
+        </div>
+        <div class="chan">
+          <div class="row"><i>이</i>@이슈털이소 <u>구독</u></div>
+          <p>태오 X 해담 결혼, 당신이 몰랐던 이야기</p>
+          <small>본 영상은 제보와 추측을 바탕으로 만들어졌습니다</small>
+        </div>
+      </div>
+      <p class="hint">탭 ʢ˶ᵒ ᵕ ˂˶ʡᶻ</p>
+    </section>
+  </main>
+
+</div>
+
+<script>
+(function () {
+  var scenes = Array.prototype.map.call(document.querySelectorAll('.scene'), function (el) {
+    var n = 0;
+    el.querySelectorAll('[data-step]').forEach(function (it) { n = Math.max(n, +it.dataset.step); });
+    return { el: el, n: n, single: el.dataset.mode === 'single', label: el.dataset.label };
+  });
+  var progress = document.getElementById('progress');
+  scenes.forEach(function () {
+    var seg = document.createElement('div'); seg.className = 'seg';
+    seg.appendChild(document.createElement('i'));
+    progress.appendChild(seg);
+  });
+  var segs = progress.children;
+  var s = 0, k = 1;
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function render(changedScene) {
+    scenes.forEach(function (sc, i) { sc.el.classList.toggle('active', i === s); });
+    var sc = scenes[s];
+    var last = null;
+    sc.el.querySelectorAll('[data-step]').forEach(function (it) {
+      var v = +it.dataset.step;
+      var show = sc.single ? v === k : v <= k;
+      it.classList.toggle('show', show);
+      if (show) last = it;
+    });
+    for (var i = 0; i < segs.length; i++) {
+      segs[i].firstChild.style.width = i < s ? '100%' : i === s ? (k / sc.n * 100) + '%' : '0%';
+    }
+    if (changedScene) { window.scrollTo(0, 0); }
+    else if (last && !sc.single && sc.n > 1) { last.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' }); }
+  }
+  function next() {
+    if (k < scenes[s].n) { k++; render(false); }
+    else if (s < scenes.length - 1) { s++; k = 1; render(true); }
+  }
+  function prev() {
+    if (k > 1) { k--; render(false); }
+    else if (s > 0) { s--; k = scenes[s].n; render(true); }
+  }
+  document.getElementById('stage').addEventListener('click', function (e) {
+    if (e.target.closest('a, button')) return;
+    var r = this.getBoundingClientRect();
+    if (e.clientX - r.left < r.width * 0.3) prev(); else next();
+  });
+
+  var origBtn = document.getElementById('origBtn');
+  var txKo = document.getElementById('txKo');
+  var txMinion = document.getElementById('txMinion');
+  origBtn.addEventListener('click', function () {
+    var showOrig = txMinion.hidden;
+    txMinion.hidden = !showOrig;
+    txKo.hidden = showOrig;
+    origBtn.textContent = showOrig ? '번역 보기' : '원본 보기';
+    origBtn.setAttribute('aria-pressed', String(showOrig));
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.target.closest && e.target.closest('button')) return;
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); next(); }
+    else if (e.key === 'ArrowLeft') { prev(); }
+  });
+  render(false);
+})();
+</script>
+
+</body>
+</html>
